@@ -25,7 +25,7 @@ const modulo = (parametros: Record<string, unknown>) => parametrosModuloSchema.p
 
 describe("Teste 1 — aéreo 1200 × 700 × 350, 2 portas, 1 prateleira (números de docs/REGRAS-CALCULO.md)", () => {
   it("gera as peças e ferragens esperadas", () => {
-    const g = gerarModulo(item(aereoTeste1).parametros as never, catalogo());
+    const g = gerarModulo(parametrosModuloSchema.parse(aereoTeste1.parametros), catalogo());
     expect(resumo(g.pecas)).toEqual([
       "Lateral 2× 700×350",
       "Base 1× 1170×350",

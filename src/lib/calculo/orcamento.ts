@@ -70,21 +70,25 @@ export function montarSnapshot(item: ItemEntrada, cat: Catalogo, cfg: ConfigCalc
         "PECA_MAIOR_QUE_CHAPA",
         `"${p.descricao}" (${p.comprimento_mm} × ${p.largura_mm}) não cabe na chapa ${c.comprimento_mm} × ${c.largura_mm}.`,
       );
-    const { ativo: _ativoChapa, ...chapaPreco } = c;
-    snap.precos.chapas[c.id] = chapaPreco;
+    snap.precos.chapas[c.id] = semAtivo(c);
     if (p.bordas.comprimento + p.bordas.largura > 0) {
       const f = cat.fitas.find((x) => x.id === c.fita_padrao_id && x.ativo);
       if (!f) throw new ErroCalculo("MATERIAL_INEXISTENTE", `Defina a fita padrão da chapa "${c.nome}".`);
-      const { ativo: _ativoFita, ...fitaPreco } = f;
-      snap.precos.fitas[f.id] = fitaPreco;
+      snap.precos.fitas[f.id] = semAtivo(f);
     }
   }
   for (const uso of snap.ferragens) {
     if (uso.quantidade <= 0) throw new ErroCalculo("QUANTIDADE_INVALIDA", "Quantidade de ferragem deve ser maior que zero.");
-    const { ativo: _ativoFerragem, ...ferragemPreco } = buscarFerragem(cat, uso.ferragem_id, "ferragem");
-    snap.precos.ferragens[uso.ferragem_id] = ferragemPreco;
+    snap.precos.ferragens[uso.ferragem_id] = semAtivo(buscarFerragem(cat, uso.ferragem_id, "ferragem"));
   }
   return snap;
+}
+
+/** Copia do cadastro só o que o cálculo usa (sem a flag ativo). */
+function semAtivo<T extends { ativo: boolean }>(x: T): Omit<T, "ativo"> {
+  const copia: Partial<T> = { ...x };
+  delete copia.ativo;
+  return copia as Omit<T, "ativo">;
 }
 
 // ============================================================

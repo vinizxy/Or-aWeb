@@ -7,6 +7,7 @@ export default defineConfig({
     include: ["src/**/*.test.ts"],
     coverage: {
       provider: "v8",
+      reporter: ["text-summary", "text"],
       include: ["src/lib/calculo/**/*.ts"],
       exclude: ["src/lib/calculo/__tests__/**"],
       thresholds: { lines: 100, branches: 100, functions: 100, statements: 100 },
